@@ -106,11 +106,13 @@ whisper.cpp, mlx-whisper, or openai-whisper.
 For each episode, try YouTube captions FIRST and use Whisper only as the fallback:
 
 A. YouTube captions (preferred when available)
-  1. Find the episode's YouTube video. Look for a YouTube link in the episode's RSS item description
-     first (feeds.json maps show_id -> feed URL). If there is none, search YouTube for the show name
-     plus episode title, or list the show's channel videos with
+  1. Find the episode's YouTube video. Search YouTube for the show name plus episode title, or
+     list the show's channel videos with
        yt-dlp --flat-playlist --print '%(id)s\t%(title)s' 'https://www.youtube.com/@<handle>/videos'
-     and match by title. Only accept a video that clearly matches the same episode.
+     and match by title. Do not assume a YouTube link in the show notes/description is the episode
+     video — show-note links are often related or guest videos ("Links Mentioned"); verify any
+     linked video's title and duration before using it. Only accept a video that clearly matches
+     the same episode.
   2. Download English captions (manual captions preferred, auto-generated as fallback):
        yt-dlp --skip-download --write-subs --write-auto-subs --sub-langs en \
          --sub-format vtt --convert-subs vtt -o '<workdir>/<episode_id>.%(ext)s' \

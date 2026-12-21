@@ -370,20 +370,17 @@ def main() -> int:
         print(f'== {ep_id}: {title}', flush=True)
         video = None
         try:
-            item = find_feed_item(ep, feed_items)
-            if item and item.get('youtube_id'):
-                video = {'id': item['youtube_id'], 'title': item['title'],
-                         'channel': 'RSS description link', 'score': 1.0}
-            else:
-                query = f'{show_name} {title}'.strip()
-                results = search_youtube(client, query)
-                best = None
-                for r in results:
-                    score = title_similarity(title, r['title'])
-                    if best is None or score > best['score']:
-                        best = {**r, 'score': score}
-                if best and best['score'] >= MATCH_MIN_SCORE:
-                    video = best
+            # Do not trust an arbitrary YouTube link in show notes: it is often a
+            # related/guest video ("Links Mentioned"), not the episode video.
+            query = f'{show_name} {title}'.strip()
+            results = search_youtube(client, query)
+            best = None
+            for r in results:
+                score = title_similarity(title, r['title'])
+                if best is None or score > best['score']:
+                    best = {**r, 'score': score}
+            if best and best['score'] >= MATCH_MIN_SCORE:
+                video = best
             if not video:
                 fallback.append((ep_id, 'no matching YouTube video'))
                 print('  no matching YouTube video', flush=True)
